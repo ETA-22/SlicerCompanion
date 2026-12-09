@@ -65,6 +65,8 @@
 		0098B5EA2EA81C200091A701 /* Exceptions for "Shared" folder in "Preview Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				MeshScene.swift,
+				ThreeMFMesh.swift,
 				ThumbnailExtractor.swift,
 			);
 			target = 00DD5A062DF5B6E90093C6C5 /* Preview Extension */;
@@ -72,6 +74,8 @@
 		0098B5EB2EA81C200091A701 /* Exceptions for "Shared" folder in "Thumbnail Extension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				MeshScene.swift,
+				ThreeMFMesh.swift,
 				ThumbnailExtractor.swift,
 			);
 			target = 004BB3282EA7652300278BFB /* Thumbnail Extension */;
@@ -79,6 +83,8 @@
 		0098B5EC2EA81C9F0091A701 /* Exceptions for "Shared" folder in "Slicer Companion" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				MeshScene.swift,
+				ThreeMFMesh.swift,
 				ThumbnailExtractor.swift,
 			);
 			target = 00DD59F32DF5B4AE0093C6C5 /* Slicer Companion */;

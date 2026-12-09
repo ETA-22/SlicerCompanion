@@ -7,10 +7,11 @@
 		<key>NSExtensionAttributes</key>
 		<dict>
 			<key>QLIsDataBasedPreview</key>
-			<true/>
+			<false/>
 			<key>QLSupportedContentTypes</key>
 			<array>
 				<string>org.3mf.threemfformat</string>
+				<string>com.bambulab.3mf</string>
 				<string>org.slicercompanion.gcode</string>
 				<string>org.slicercompanion.bgcode</string>
 			</array>
@@ -20,7 +21,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.quicklook.preview</string>
 		<key>NSExtensionPrincipalClass</key>
-		<string>$(PRODUCT_MODULE_NAME).PreviewProvider</string>
+		<string>$(PRODUCT_MODULE_NAME).PreviewViewController</string>
 	</dict>
 	<key>UTImportedTypeDeclarations</key>
 	<array>

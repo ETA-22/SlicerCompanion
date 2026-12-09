@@ -206,6 +206,10 @@ struct ThreeMFParser {
         "Thumbnails/thumbnail.png",
         "Thumbnails/thumbnail.jpeg",
         "Thumbnails/thumbnail.jpg",
+        // Bambu Studio / OrcaSlicer project files
+        "Metadata/plate_1.png",
+        "Metadata/top_1.png",
+        "Metadata/plate_1_small.png",
     ]
 
     static func extractThumbnail(from zipData: Data, maxSize: CGSize? = nil) throws -> CGImage {
@@ -874,11 +878,11 @@ private func parseEndOfCentralDir(from data: Data, at offset: Int) -> ZIPEndOfCe
     )
 }
 
-private func extractFile(
-    from zipData: Data,
+private func findCentralHeader(
+    in zipData: Data,
     endOfCentralDir: ZIPEndOfCentralDir,
     filename: String
-) throws -> Data {
+) throws -> ZIPCentralDirHeader {
     let filenameData = filename.data(using: .utf8)!
     let centralDirOffset = Int(endOfCentralDir.centralDirOffset)
     let totalEntries = Int(endOfCentralDir.totalEntries)
@@ -907,7 +911,7 @@ private func extractFile(
             in: filenameOffset..<(filenameOffset + filenameLength))
 
         if entryFilenameData == filenameData {
-            return try extractFileData(from: zipData, centralHeader: centralHeader)
+            return centralHeader
         }
 
         currentOffset +=
@@ -916,6 +920,40 @@ private func extractFile(
     }
 
     throw ThumbnailExtractorError.thumbnailNotFound
+}
+
+private func extractFile(
+    from zipData: Data,
+    endOfCentralDir: ZIPEndOfCentralDir,
+    filename: String
+) throws -> Data {
+    let header = try findCentralHeader(
+        in: zipData, endOfCentralDir: endOfCentralDir, filename: filename)
+    return try extractFileData(from: zipData, centralHeader: header)
+}
+
+/// Reads a single entry from an in-memory ZIP archive.
+public enum ZIPReader {
+    /// Returns the decompressed bytes of `path` (a leading `/` is ignored).
+    /// Throws `ThumbnailExtractorError.thumbnailNotFound` when the entry is absent.
+    public static func entry(named path: String, in zipData: Data) throws -> Data {
+        guard let eocd = findEndOfCentralDirectory(in: zipData) else {
+            throw ThumbnailExtractorError.invalidZipFile
+        }
+        let name = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        return try extractFile(from: zipData, endOfCentralDir: eocd, filename: name)
+    }
+
+    /// The uncompressed size declared by the central directory for `path`, without
+    /// decompressing it. Throws `thumbnailNotFound` when the entry is absent.
+    static func uncompressedSize(of path: String, in zipData: Data) throws -> Int {
+        guard let eocd = findEndOfCentralDirectory(in: zipData) else {
+            throw ThumbnailExtractorError.invalidZipFile
+        }
+        let name = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        let header = try findCentralHeader(in: zipData, endOfCentralDir: eocd, filename: name)
+        return Int(header.uncompressedSize)
+    }
 }
 
 private func parseCentralDirHeader(from data: Data, at offset: Int) -> ZIPCentralDirHeader {

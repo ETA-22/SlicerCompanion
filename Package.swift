@@ -20,13 +20,18 @@ let package = Package(
             name: "SlicerCompanionLib",
             dependencies: [],
             path: "Shared",
-            sources: ["ThumbnailExtractor.swift"]
+            sources: ["ThumbnailExtractor.swift", "ThreeMFMesh.swift", "MeshScene.swift"]
+        ),
+        .executableTarget(
+            name: "mesh-render",
+            dependencies: ["SlicerCompanionLib"],
+            path: "Tools/MeshRender"
         ),
         .testTarget(
             name: "SlicerCompanionTests",
             dependencies: ["SlicerCompanionLib"],
             path: "SlicerCompanionTests",
-            exclude: [],
+            exclude: ["Fixtures"],
             resources: [
                 .copy("Resources")
             ]

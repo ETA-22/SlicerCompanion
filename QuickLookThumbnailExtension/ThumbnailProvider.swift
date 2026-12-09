@@ -23,6 +23,12 @@ class ThumbnailProvider: QLThumbnailProvider {
             let cgImage = try? ThumbnailExtractor.extractThumbnail(
                 from: request.fileURL, maxSize: request.maximumSize)
         else {
+            if SlicerFileType.from(url: request.fileURL) == .threeMF,
+                let reply = meshReply(for: request)
+            {
+                handler(reply, nil)
+                return
+            }
             logger.warning("No valid thumbnail found; returning empty reply.")
             handler(nil, nil)
             return
@@ -51,5 +57,42 @@ class ThumbnailProvider: QLThumbnailProvider {
         )
 
         handler(reply, nil)
+    }
+
+    /// Renders the 3MF mesh as a square thumbnail when the file has no embedded image.
+    private func meshReply(for request: QLFileThumbnailRequest) -> QLThumbnailReply? {
+        let url = request.fileURL
+        let didAccess = url.startAccessingSecurityScopedResource()
+        defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
+
+        let side = min(request.maximumSize.width, request.maximumSize.height)
+        guard side > 0 else { return nil }
+        let pointSize = CGSize(width: side, height: side)
+        let pixelSize = CGSize(
+            width: (side * request.scale).rounded(.up),
+            height: (side * request.scale).rounded(.up))
+
+        do {
+            let data = try Data(contentsOf: url, options: .mappedIfSafe)
+            let mesh = try ThreeMFMeshParser.parse(zipData: data)
+            guard
+                let image = MeshScene.snapshot(
+                    of: mesh, size: pixelSize, background: .clear)
+            else {
+                logger.warning("Mesh snapshot failed; returning empty reply.")
+                return nil
+            }
+            return QLThumbnailReply(
+                contextSize: pointSize,
+                currentContextDrawing: { () -> Bool in
+                    NSImage(cgImage: image, size: pointSize)
+                        .draw(in: CGRect(origin: .zero, size: pointSize))
+                    return true
+                })
+        } catch {
+            logger.warning(
+                "Mesh thumbnail failed: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 }
