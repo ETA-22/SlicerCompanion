@@ -12,6 +12,7 @@
 			<array>
 				<string>org.3mf.threemfformat</string>
 				<string>com.bambulab.3mf</string>
+				<string>com.orcaslicer.3mf</string>
 				<string>org.slicercompanion.gcode</string>
 				<string>org.slicercompanion.bgcode</string>
 			</array>
